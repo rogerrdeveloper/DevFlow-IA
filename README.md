@@ -1,4 +1,4 @@
-<img src="app/logo.png" alt="Logotipo do DevFlow AI" width="88">
+<img src="DevFlowAI/app/logo.png" alt="Logotipo do DevFlow AI" width="88">
 
 # DevFlow AI
 
