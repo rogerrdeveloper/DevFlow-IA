@@ -1,0 +1,770 @@
+{
+  "name": "DevFlow AI | Equipe de desenvolvimento",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Envie o briefing para a equipe DevFlow AI.",
+        "options": {
+          "title": "DevFlow AI",
+          "subtitle": "Planejamento de software com revisão humana"
+        }
+      },
+      "id": "40914671-8aab-5366-bc26-7d0043684c8e",
+      "name": "Receber briefing pelo chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        20,
+        -400
+      ],
+      "webhookId": "5c73c5db-54c9-5cbb-851d-292eb3f5a2ae"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8788/chat",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chatInput: $json.chatInput }) }}"
+      },
+      "id": "664f27fc-0379-5cd0-a2cb-8342c08a1dc4",
+      "name": "Registrar briefing no DevFlow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/10 * * * * *"
+            }
+          ]
+        }
+      },
+      "id": "b283b90b-e197-519d-a564-fefbe88529b0",
+      "name": "Processar fila a cada 10 segundos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        20,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f9537dbe-5b67-5c92-b672-5b4c932b2e91",
+      "name": "Processar uma tarefa agora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        20,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8788/worker/claim",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}"
+      },
+      "id": "a3fb9a9a-761f-5f49-92ca-d56672530cdd",
+      "name": "Reservar tarefa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().filter(item => item.json.job === true);"
+      },
+      "id": "83aa5005-72a0-5bdb-be90-e1c3331b2458",
+      "name": "Aguardar se a fila estiver vazia",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        470,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 10,
+        "output": "={{ [\"lead\", \"requirements\", \"architecture\", \"ux\", \"business\", \"frontend\", \"qa\", \"pm\", \"writer\", \"discover\"].indexOf($json.role) }}"
+      },
+      "id": "51d885d5-5b2c-5add-bdab-c02e22896188",
+      "name": "Distribuir para o especialista",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        700,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "91a2ec3b-daa5-5768-a332-d30da02988ff",
+      "name": "Tech Lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        -170
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "8325feec-a0bf-5665-88bb-d6da40f3a9e7",
+      "name": "Analista de requisitos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        -35
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "236c743e-88db-519a-8c0c-7d0a4c02ddf8",
+      "name": "Arquiteto de software",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        100
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "8320b914-e4f8-5204-a624-30c1ad29f86a",
+      "name": "Designer de interface",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        235
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "0813009b-f853-5569-a4da-4564e78594ea",
+      "name": "Desenvolvedor de lógica de negócio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        370
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "cfe83f38-797d-5cbe-95e2-8b9dd60be10b",
+      "name": "Desenvolvedor de interface",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        505
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "ee09f3e9-c477-51db-811f-e12c7ee0a644",
+      "name": "Engenheiro de testes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        640
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "a23cc204-afeb-58d3-bd9e-33d94c6090f8",
+      "name": "Gerente de projeto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        775
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "abc5d531-8f98-52c7-8abd-f0c99a932bc3",
+      "name": "Redator técnico",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        910
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": false,
+      "notes": "Persona e contrato em app/agents.py. O n8n executa a inferência local."
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": "={{ $json.timeout }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.headers) }}"
+      },
+      "id": "47fefc8f-bc7a-52ab-88f2-fb41387882a0",
+      "name": "Descobrir Qwen no LM Studio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        -305
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8788/worker/submit",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ project_id: $('Reservar tarefa').first().json.project_id, lease: $('Reservar tarefa').first().json.lease, role: $('Reservar tarefa').first().json.role, status: $json.statusCode ?? 0, body: $json.body ?? $json.data ?? null }) }}"
+      },
+      "id": "81420c00-2033-5838-a741-5788c51dd1a9",
+      "name": "Registrar resultado e decidir próximo estado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        375
+      ]
+    }
+  ],
+  "connections": {
+    "Receber briefing pelo chat": {
+      "main": [
+        [
+          {
+            "node": "Registrar briefing no DevFlow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar fila a cada 10 segundos": {
+      "main": [
+        [
+          {
+            "node": "Reservar tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar uma tarefa agora": {
+      "main": [
+        [
+          {
+            "node": "Reservar tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar tarefa": {
+      "main": [
+        [
+          {
+            "node": "Aguardar se a fila estiver vazia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar se a fila estiver vazia": {
+      "main": [
+        [
+          {
+            "node": "Distribuir para o especialista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Distribuir para o especialista": {
+      "main": [
+        [
+          {
+            "node": "Tech Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analista de requisitos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Arquiteto de software",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Designer de interface",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desenvolvedor de lógica de negócio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desenvolvedor de interface",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Engenheiro de testes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gerente de projeto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redator técnico",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Descobrir Qwen no LM Studio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tech Lead": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analista de requisitos": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arquiteto de software": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Designer de interface": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desenvolvedor de lógica de negócio": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desenvolvedor de interface": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Engenheiro de testes": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerente de projeto": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redator técnico": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descobrir Qwen no LM Studio": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado e decidir próximo estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}
