@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121412">
+  <title>DevFlow AI</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <link rel="preload" href="/fonts/open-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="workspace" id="workspace">
+    <aside id="sidebar" class="sidebar" aria-label="Conversas">
+      <div class="rail-head">
+        <a class="brand" href="#" aria-label="DevFlow AI, início"><img src="/logo.png" alt="" width="42" height="42"><span>DevFlow<span class="brand-ai"> AI</span></span></a>
+        <button type="button" class="quiet rail-close" id="sidebar-close" aria-label="Fechar conversas">×</button>
+      </div>
+      <a class="new-chat" href="#"><span class="plus" aria-hidden="true">+</span> Nova conversa</a>
+      <div class="conversations">
+        <h2>Conversas</h2>
+        <ul id="project-list"></ul>
+      </div>
+      <div class="sidebar-footer">
+        <button type="button" id="import-open" class="quiet">Importar auditoria</button>
+        <div class="mode"><i aria-hidden="true"></i><span id="mode"></span></div>
+      </div>
+    </aside>
+    <main id="main" class="chat">
+      <header class="chat-bar">
+        <button type="button" id="menu-toggle" class="quiet rail-toggle" aria-expanded="false" aria-controls="sidebar">Conversas</button>
+        <div class="chat-title"><h1 id="project-name" tabindex="-1">Nova conversa</h1><p id="state" hidden></p></div>
+        <div class="header-actions">
+          <details id="project-files" class="file-menu" hidden>
+            <summary class="quiet">Arquivos</summary>
+            <div id="reports" class="file-links"></div>
+          </details>
+          <button type="button" id="team-toggle" class="quiet rail-toggle" aria-expanded="false" aria-controls="team" hidden>Equipe</button>
+        </div>
+      </header>
+      <div id="scroller" class="scroll-area">
+        <div class="chat-width">
+          <section id="empty" class="welcome">
+            <img src="/logo.png" alt="" width="64" height="64">
+            <h2>O que vamos planejar?</h2>
+            <p>Descreva sua ideia e acompanhe o trabalho da equipe, do briefing ao plano técnico.</p>
+            <button id="example" class="example quiet" type="button">Usar exemplo da barbearia <span aria-hidden="true">↗</span></button>
+          </section>
+          <section id="project" aria-label="Conversa do projeto" hidden>
+            <ol id="messages" class="messages"></ol>
+            <div id="activity" class="activity" hidden>
+              <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="activity-text" role="status"></span>
+              <span id="elapsed" class="elapsed" aria-hidden="true"></span>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <div class="chat-width">
+          <p id="message" class="notice" role="status" hidden></p>
+          <div id="context-actions" class="buttons"></div>
+          <form id="composer" class="composer">
+            <label for="chat-input" id="input-label" class="sr-only">Briefing do projeto</label>
+            <textarea id="chat-input" rows="2" maxlength="5500" placeholder="Descreva seu projeto…" required></textarea>
+            <div class="composer-footer">
+              <small id="composer-hint">Informe objetivo, público e regras principais.</small>
+              <button type="submit" class="primary send" id="send">Enviar <span aria-hidden="true">↑</span></button>
+            </div>
+          </form>
+          <details id="reopen-box" class="reopen" hidden>
+            <summary>Reabrir etapa aprovada</summary>
+            <form id="reopen-form"><label for="reopen-target">Etapa</label><select id="reopen-target"></select><label for="reopen-note">Motivo</label><input id="reopen-note" minlength="5" maxlength="1000" required><button type="submit" class="quiet">Reabrir etapa e revisar as seguintes</button></form>
+          </details>
+        </div>
+      </div>
+    </main>
+    <aside id="team" class="team" aria-labelledby="team-title" hidden>
+      <div class="team-header">
+        <div><h2 id="team-title">Equipe de agentes</h2><p id="team-progress">0 de 9 etapas aprovadas</p></div>
+        <button type="button" class="quiet rail-close" id="team-close" aria-label="Fechar equipe">×</button>
+      </div>
+      <progress id="progress" value="0" max="9" aria-label="Etapas aprovadas"></progress>
+      <ol id="steps" class="steps"></ol>
+    </aside>
+    <div id="scrim" class="scrim" aria-hidden="true" hidden></div>
+  </div>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-header"><h2 id="import-title">Importar auditoria</h2><form method="dialog"><button class="quiet close-dialog" aria-label="Fechar">×</button></form></div>
+    <p>Selecione o arquivo exportado no painel antigo ou cole o JSON completo.</p>
+    <form id="import-form">
+      <label for="audit-file">Arquivo de auditoria</label>
+      <input type="file" id="audit-file" accept=".json,application/json,text/plain">
+      <label for="audit-json">Ou cole o JSON</label>
+      <textarea id="audit-json" rows="6" spellcheck="false" placeholder="{ … }"></textarea>
+      <p id="import-error" class="notice error" role="alert" hidden></p>
+      <button type="submit" id="import-submit" class="primary">Recuperar projeto</button>
+    </form>
+  </dialog>
+</body>
+</html>

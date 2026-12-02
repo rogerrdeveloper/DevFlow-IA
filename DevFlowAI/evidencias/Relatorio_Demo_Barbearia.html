@@ -1,0 +1,210 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda da barbearia · DevFlow AI</title><style>
+:root{color-scheme:light;--ink:#152639;--dim:#47586d;--line:#dce5ed;--brand:#075e64}
+*{box-sizing:border-box}
+body{font:15px/1.6 system-ui,Segoe UI,sans-serif;margin:0;background:#eef3f7;color:var(--ink)}
+main{max-width:1000px;margin:36px auto;background:white;padding:58px 70px}
+header{border-bottom:4px solid var(--brand);padding-bottom:27px;margin-bottom:32px}
+h1,h2,h3{line-height:1.18;color:var(--ink)}
+h1{font-size:clamp(36px,6vw,65px);margin:16px 0;letter-spacing:-.045em}
+h2{font-size:27px;margin:34px 0 15px;letter-spacing:-.024em}
+h3{font-size:18px;margin:0 0 8px}
+section,article{margin-top:20px}
+article{padding:15px 21px;border-left:3px solid #7eb5af;background:#f4f8f8;break-inside:avoid}
+article p{margin:8px 0}
+p,li,td{overflow-wrap:anywhere;white-space:pre-line}
+small,.sub{color:var(--dim)}
+.brand{color:var(--brand);font-weight:750;letter-spacing:.14em;font-size:12px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+th{background:#edf4f4;color:var(--brand)}
+button{float:right;background:var(--brand);color:white;border:0;padding:11px 16px;border-radius:4px;cursor:pointer}
+nav{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));padding:16px 0;border-block:1px solid var(--line)}
+nav a{color:var(--brand)}
+@media(max-width:650px){main{margin:0;padding:23px 18px}table{font-size:12px}}
+@media print{body{background:white}main{max-width:none;margin:0;padding:0}button{display:none}
+ h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}nav{display:none}
+ @page{size:A4;margin:15mm}}
+</style></head><body><main>
+<header><button type="button" onclick="window.print()">Imprimir / salvar PDF</button>
+<div class="brand">DEVFLOW AI · PROPOSTA TÉCNICA</div><h1>Agenda da barbearia</h1>
+<small>Projeto eb27266cbaa74745b377183ab65a5c06 · Emissão 2026-11-30T13:05:39+00:00</small>
+<p class="sub">Execução com respostas de demonstração predefinidas. Os testes descritos são especificações de aceite para a futura implementação.</p></header>
+<nav aria-label="Seções do relatório"><a href="#resumo">Resumo executivo</a>
+<a href="#lead">Estratégia técnica e critérios de saída</a>
+<a href="#requirements">Requisitos funcionais e não funcionais</a>
+<a href="#architecture">Arquitetura, dados e decisões</a>
+<a href="#ux">Experiência do usuário e acessibilidade</a>
+<a href="#business">Regras de negócio e contratos</a>
+<a href="#frontend">Interfaces, componentes e estados</a>
+<a href="#qa">Estratégia de testes e cenários de aceite</a>
+<a href="#pm">Plano de entrega, dependências e riscos</a>
+<a href="#writer">Síntese, decisões transversais e próximos passos</a>
+<a href="#matrix">Matriz de rastreabilidade</a><a href="#approvals">Aprovações</a></nav>
+<section id="resumo"><h2>Resumo executivo</h2><p>A proposta organiza reservas, remarcações, cancelamentos e bloqueios das agendas da barbearia. Um armazenamento transacional reduz a duplicidade de reservas e preserva a marcação existente quando a remarcação falha. A interface prioriza uso no celular e por teclado, com alternativas quando a vaga é disputada. A implementação começa pela exclusividade da agenda, seguida das jornadas e da homologação.</p></section>
+<section><h2>Briefing do cliente</h2><p>Crie uma proposta para um sistema de agendamento de uma barbearia de Recife. Clientes devem consultar horários, reservar, remarcar e cancelar online. Cada barbeiro tem uma agenda e o gerente bloqueia períodos indisponíveis. Uma vaga não pode ser reservada duas vezes, mesmo se dois clientes confirmarem juntos. O sistema deve informar o resultado da reserva e oferecer horários alternativos quando a vaga for ocupada. O cliente pode cancelar até duas horas antes. O gerente pode cancelar em exceção e deve registrar o motivo. A experiência deve funcionar no celular e ser navegável por teclado. A primeira versão não inclui pagamentos nem integração com WhatsApp.</p></section>
+<section id="lead"><h2>1. Estratégia técnica e critérios de saída</h2><p><b>Estratégia técnica e critérios de saída</b></p>
+<p>Planejar um MVP de agendamento com garantia de exclusividade por agenda, operação pela gerência e experiência acessível em celular.</p>
+<article><h3>PLANO-01 · Escopo de entrega</h3>
+<p>Especificar atendimento, agendas e bloqueios. Reservar pagamentos e mensageria para nova discussão. Usar exclusividade do horário como foco de arquitetura e testes.</p><p><b>Aceite</b> · A equipe valida jornadas, entregas e riscos antes da implementação.</p>
+</article>
+<article><h3>CRITERIO-01 · Condições de saída</h3>
+<p>Consolidar decisão de concorrência, acesso por papel, aceite de acessibilidade e matriz de requisitos com cenários.</p><p><b>Aceite</b> · Cada requisito tem caso de teste planejado e o cliente aprova as decisões.</p>
+</article>
+</section>
+<section id="requirements"><h2>2. Requisitos funcionais e não funcionais</h2><p><b>Requisitos funcionais e não funcionais</b></p>
+<p>O cliente escolhe e mantém horários. A gerência controla indisponibilidades e exceções. A agenda mantém um resultado consistente sob disputa.</p>
+<article><h3>RF-01 · Consultar e reservar</h3>
+<p>Clientes consultam vagas, reservam um horário e recebem confirmação ou alternativas se a vaga mudou.</p><p><b>Aceite</b> · Dada uma vaga livre, quando reservada com sucesso, então a agenda registra uma confirmação e a tela exibe seu estado.</p>
+<p class="sub">Vínculos · PLANO-01</p>
+</article>
+<article><h3>RF-02 · Remarcar, cancelar e bloquear</h3>
+<p>Clientes podem remarcar ou cancelar até duas horas antes. A gerência bloqueia períodos e pode cancelar em exceções com motivo registrado.</p><p><b>Aceite</b> · Dado um cancelamento dentro da janela proibida, a ação do cliente é recusada e a exceção da gerência exige motivo.</p>
+<p class="sub">Vínculos · PLANO-01</p>
+</article>
+<article><h3>RNF-01 · Exclusividade da vaga</h3>
+<p>Reservas concorrentes para o mesmo barbeiro e intervalo devem produzir no máximo uma confirmação.</p><p><b>Aceite</b> · Dadas duas confirmações concorrentes para a mesma vaga, exatamente uma vence se não houver outro conflito, e a outra recebe alternativas.</p>
+<p class="sub">Vínculos · CRITERIO-01</p>
+</article>
+<article><h3>RNF-02 · Acesso por celular e teclado</h3>
+<p>O fluxo deve funcionar em telas estreitas e permitir selecionar horários, preencher dados e confirmar por teclado.</p><p><b>Aceite</b> · Concluir uma reserva com teclado em largura de 360 px, com foco identificável e mensagens associadas ao campo.</p>
+<p class="sub">Vínculos · CRITERIO-01</p>
+</article>
+</section>
+<section id="architecture"><h2>3. Arquitetura, dados e decisões</h2><p><b>Arquitetura, dados e decisões</b></p>
+<p>Uma aplicação modular e um banco transacional mantêm agenda, reservas e autorizações consistentes.</p>
+<article><h3>ADR-01 · Persistência com garantia de exclusividade</h3>
+<p>Alternativas avaliadas: checagem somente na tela e gravação serializada por agenda. Adotar garantia no armazenamento e transação para alterações. A transação aumenta a coordenação no banco e elimina confirmação duplicada.</p><p><b>Aceite</b> · Uma corrida de gravação termina com apenas uma reserva ativa para a vaga.</p>
+<p class="sub">Vínculos · RF-01, RNF-01</p>
+</article>
+<article><h3>MODULO-01 · Agenda, reservas e gerência</h3>
+<p>Separar catálogo de vagas, operações da reserva e administração. Persistir a trilha de mudanças com autor, horário e motivo quando obrigatório.</p><p><b>Aceite</b> · Cada fronteira tem responsabilidade e estados definidos, e a auditoria registra a exceção de gerência.</p>
+<p class="sub">Vínculos · RF-02</p>
+</article>
+</section>
+<section id="ux"><h2>4. Experiência do usuário e acessibilidade</h2><p><b>Experiência do usuário e acessibilidade</b></p>
+<p>A jornada conduz da escolha do barbeiro e horário até a confirmação. Caso haja disputa, a pessoa volta à seleção com alternativas e mantém os dados preenchidos.</p>
+<article><h3>JORNADA-01 · Reserva e recuperação</h3>
+<p>Selecionar barbeiro e dia, escolher horário, revisar dados e confirmar. Se a vaga for ocupada, exibir mensagem junto às alternativas e devolver o foco ao título do grupo de horários.</p><p><b>Aceite</b> · A reserva é compreensível em celular e o fluxo de recuperação funciona por teclado.</p>
+<p class="sub">Vínculos · RF-01, RNF-02</p>
+</article>
+<article><h3>TELA-01 · Agenda da gerência</h3>
+<p>Exibir períodos e estados por barbeiro. Pedir confirmação ao bloquear e motivo ao cancelar como exceção.</p><p><b>Aceite</b> · A gerência identifica sobreposições de períodos e confirma ações com contexto.</p>
+<p class="sub">Vínculos · RF-02</p>
+</article>
+</section>
+<section id="business"><h2>5. Regras de negócio e contratos</h2><p><b>Regras de negócio e contratos</b></p>
+<p>As regras da agenda são checadas no servidor, incluindo gravações simultâneas e autorização por operação.</p>
+<article><h3>REGRA-01 · Reserva e remarcação atômicas</h3>
+<p>Confirmar no servidor a disponibilidade para o barbeiro. Remarcar preserva o horário anterior se a nova vaga falhar. Repetir a mesma solicitação não deve criar outra reserva.</p><p><b>Aceite</b> · A agenda guarda apenas a reserva vencedora, e a remarcação recusada preserva a reserva anterior.</p>
+<p class="sub">Vínculos · RF-01, RNF-01, ADR-01</p>
+</article>
+<article><h3>REGRA-02 · Cancelamento com auditoria</h3>
+<p>Calcular o limite pelo horário da reserva no fuso da operação. Aceitar ao menos duas horas de antecedência na regra proposta. Gerente exige justificativa. Bloqueio conflitante vai para confirmação operacional sem cancelamento implícito.</p><p><b>Aceite</b> · Testar exatamente duas horas de antecedência, um segundo antes do limite e a exceção com e sem motivo.</p>
+<p class="sub">Vínculos · RF-02</p>
+</article>
+<article><h3>CONTRATO-01 · Contrato de disponibilidade e reserva</h3>
+<p>A consulta recebe barbeiro e dia. A reserva recebe vaga, cliente e identificador da solicitação. Retornar confirmação, recusa de autorização, dado inválido ou conflito com alternativas.</p><p><b>Aceite</b> · O consumidor consegue reagir ao erro sem perder dados; conflito se distingue de falha de conexão.</p>
+<p class="sub">Vínculos · RF-01, RNF-01</p>
+</article>
+<p><b>Premissas</b></p><ul>
+<li>Operação no fuso de Recife.</li>
+</ul>
+</section>
+<section id="frontend"><h2>6. Interfaces, componentes e estados</h2><p><b>Interfaces, componentes e estados</b></p>
+<p>Interfaces reutilizáveis apresentam a agenda e preservam o estado do usuário quando a disponibilidade muda.</p>
+<article><h3>COMP-01 · Seletor de agenda acessível</h3>
+<p>Usar controles nativos de data e grupo de horários navegável por teclado. Tratar vazio, carregamento, erro de consulta, seleção e atualização de vagas.</p><p><b>Aceite</b> · Foco visível, mensagens anunciadas e fluxo legível na largura mínima definida.</p>
+<p class="sub">Vínculos · RF-01, RNF-02, JORNADA-01</p>
+</article>
+<article><h3>INTEG-01 · Formulários e resultado</h3>
+<p>Enviar a confirmação com identificador estável. Desativar confirmação enquanto em andamento, preservar dados no erro e atualizar opções em caso de conflito. Exibir justificativa de gerência quando exigida.</p><p><b>Aceite</b> · Verificar confirmação, colisão, erro recuperável e cancelamento excepcional no navegador.</p>
+<p class="sub">Vínculos · RF-02, RNF-01, CONTRATO-01</p>
+</article>
+</section>
+<section id="qa"><h2>7. Estratégia de testes e cenários de aceite</h2><p><b>Estratégia de testes e cenários de aceite</b></p>
+<p>A estratégia combina testes de regra, integração transacional e jornadas no navegador, com massa de dados isolada.</p>
+<article><h3>TESTE-01 · Reserva concorrente e recuperação</h3>
+<p>Dado dois clientes e uma vaga livre
+Quando ambos confirmarem a mesma vaga simultaneamente</p><p><b>Aceite</b> · Então uma resposta confirma a reserva, a outra oferece horários alternativos e a agenda tem um só registro ativo para a vaga.</p>
+<p class="sub">Vínculos · RF-01, RNF-01, REGRA-01</p>
+</article>
+<article><h3>TESTE-02 · Cancelamento no limite de antecedência</h3>
+<p>Dado duas reservas distintas, a duas horas e a uma hora da sessão
+Quando o cliente tentar cancelar cada reserva</p><p><b>Aceite</b> · Então a agenda registra o cancelamento da primeira e a segunda continua ativa com recusa visível ao cliente.</p>
+<p class="sub">Vínculos · RF-02, REGRA-02</p>
+</article>
+<article><h3>TESTE-03 · Reserva móvel com teclado e erro de rede</h3>
+<p>Dado um navegador com 360 px de largura e uma vaga livre
+Quando o cliente preencher e confirmar por teclado, receber um erro de conexão e tentar de novo</p><p><b>Aceite</b> · Então o foco permanece visível, a mensagem está associada ao campo quando aplicável, os dados são preservados e só uma confirmação fica registrada.</p>
+<p class="sub">Vínculos · RF-01, RNF-02, COMP-01</p>
+</article>
+<article><h3>TESTE-04 · Exceção de cancelamento pela gerência</h3>
+<p>Dado uma gerente autenticada e uma reserva a uma hora da sessão
+Quando ela tentar cancelar sem motivo e repetir indicando o motivo</p><p><b>Aceite</b> · Então a primeira tentativa é recusada e a segunda cancela a reserva, com autoria e motivo no registro de auditoria.</p>
+<p class="sub">Vínculos · RF-02, REGRA-02, MODULO-01</p>
+</article>
+<article><h3>TESTE-05 · Remarcação para uma vaga ocupada</h3>
+<p>Dado um cliente com reserva remarcável e um horário que acaba de ser ocupado
+Quando o cliente tentar remarcar para esse horário</p><p><b>Aceite</b> · Então o sistema recusa a remarcação e a agenda mantém o horário original do cliente.</p>
+<p class="sub">Vínculos · RF-02, REGRA-01</p>
+</article>
+<article><h3>TESTE-06 · Bloqueio de períodos por papel</h3>
+<p>Dado um período livre e duas contas de teste, cliente e gerência
+Quando ambas tentarem bloquear o período, primeiro como cliente e depois como gerência</p><p><b>Aceite</b> · Então a tentativa do cliente é recusada e o período bloqueado pela gerência sai da lista de vagas.</p>
+<p class="sub">Vínculos · RF-02, JORNADA-01</p>
+</article>
+</section>
+<section id="pm"><h2>8. Plano de entrega, dependências e riscos</h2><p><b>Plano de entrega, dependências e riscos</b></p>
+<p>Dividir a entrega em base da agenda, jornada de reserva, gerência e homologação. Nomear aprovadores por papel e reavaliar estimativas após validar capacidade.</p>
+<article><h3>MARCO-01 · Prova de funcionamento da agenda</h3>
+<p>Arquitetura e lógica entregam a regra de concorrência antes da integração da confirmação. QA prepara testes determinísticos simultaneamente.</p><p><b>Aceite</b> · Encerrar após validar disputa de vaga, remarcação e acesso por papel.</p>
+<p class="sub">Vínculos · RNF-01, TESTE-01</p>
+</article>
+<article><h3>MARCO-02 · Homologação com usuários</h3>
+<p>UX e interface integram recuperação de conflito e operação da gerência. QA valida cenários e a gerência homologa o fluxo em celular.</p><p><b>Aceite</b> · Demonstração de reserva por teclado e registro de exceção com motivo.</p>
+<p class="sub">Vínculos · RF-02, RNF-02, TESTE-03</p>
+</article>
+<article><h3>RISCO-01 · Política de exceções indefinida</h3>
+<p>Definir quem pode liberar períodos bloqueados e acompanhar cancelamentos de exceção. Levantar capacidade e disponibilidade antes de prometer data.</p><p><b>Aceite</b> · Responsável de negócio confirma política e registra decisões no início do trabalho.</p>
+<p class="sub">Vínculos · RF-02</p>
+</article>
+<p><b>Riscos e pendências</b></p><ul>
+<li>Validar equipe disponível antes de estimar datas.</li>
+</ul>
+</section>
+<section id="writer"><h2>9. Síntese, decisões transversais e próximos passos</h2><p><b>Síntese, decisões transversais e próximos passos</b></p>
+<article><h3>SINTESE-01 · Próximas decisões</h3>
+<p>Confirmar a política de liberação de horários e a capacidade da equipe. Validar a regra de concorrência antes de expandir o escopo.</p><p><b>Aceite</b> · Negócio revisa a política de exceções e QA valida a matriz de cenários para futura execução.</p>
+<p class="sub">Vínculos · MARCO-01, RISCO-01</p>
+</article>
+</section>
+<section id="matrix"><h2>Matriz de rastreabilidade</h2><table><thead><tr>
+<th scope="col">ID</th>
+<th scope="col">Requisito</th>
+<th scope="col">Artefatos de projeto</th>
+<th scope="col">Testes previstos</th>
+</tr></thead><tbody>
+<tr><td>RF-01</td><td>Consultar e reservar</td><td>ADR-01, JORNADA-01, REGRA-01, CONTRATO-01, COMP-01, INTEG-01</td><td>TESTE-01, TESTE-03</td></tr>
+<tr><td>RF-02</td><td>Remarcar, cancelar e bloquear</td><td>MODULO-01, TELA-01, REGRA-02, INTEG-01</td><td>TESTE-02, TESTE-04, TESTE-05, TESTE-06</td></tr>
+<tr><td>RNF-01</td><td>Exclusividade da vaga</td><td>ADR-01, REGRA-01, CONTRATO-01, INTEG-01</td><td>TESTE-01</td></tr>
+<tr><td>RNF-02</td><td>Acesso por celular e teclado</td><td>JORNADA-01, COMP-01</td><td>TESTE-03</td></tr>
+</tbody></table></section>
+<section id="approvals"><h2>Aprovações</h2><table><thead><tr>
+<th scope="col">Responsável pela entrega</th>
+<th scope="col">Aceite do cliente (UTC)</th>
+<th scope="col">Parecer técnico</th>
+<th scope="col">Observação</th>
+</tr></thead><tbody>
+<tr><td>Tech Lead</td><td>2026-11-30T13:05:39+00:00</td><td>Plano inicial do Tech Lead, sujeito à aprovação do cliente.</td><td>Aceite registrado na simulação para Tech Lead.</td></tr>
+<tr><td>Analista de requisitos</td><td>2026-11-30T13:05:39+00:00</td><td>A proposta respeita o escopo do exemplo e os vínculos aprovados.</td><td>Aceite registrado na simulação para Analista de requisitos.</td></tr>
+<tr><td>Arquiteto de software</td><td>2026-11-30T13:05:39+00:00</td><td>A proposta respeita o escopo do exemplo e os vínculos aprovados.</td><td>Aceite registrado na simulação para Arquiteto de software.</td></tr>
+<tr><td>Designer de interface</td><td>2026-11-30T13:05:39+00:00</td><td>A proposta respeita o escopo do exemplo e os vínculos aprovados.</td><td>Aceite registrado na simulação para Designer de interface.</td></tr>
+<tr><td>Desenvolvedor de lógica de negócio</td><td>2026-11-30T13:05:39+00:00</td><td>A proposta respeita o escopo do exemplo e os vínculos aprovados.</td><td>Aceite registrado na simulação para Desenvolvedor de lógica de negócio.</td></tr>
+<tr><td>Desenvolvedor de interface</td><td>2026-11-30T13:05:39+00:00</td><td>A proposta respeita o escopo do exemplo e os vínculos aprovados.</td><td>Aceite registrado na simulação para Desenvolvedor de interface.</td></tr>
+<tr><td>Engenheiro de testes</td><td>2026-11-30T13:05:39+00:00</td><td>A proposta respeita o escopo do exemplo e os vínculos aprovados.</td><td>Aceite registrado na simulação para Engenheiro de testes.</td></tr>
+<tr><td>Gerente de projeto</td><td>2026-11-30T13:05:39+00:00</td><td>A proposta respeita o escopo do exemplo e os vínculos aprovados.</td><td>Aceite registrado na simulação para Gerente de projeto.</td></tr>
+<tr><td>Redator técnico</td><td>2026-11-30T13:05:39+00:00</td><td>A proposta respeita o escopo do exemplo e os vínculos aprovados.</td><td>Aceite registrado na simulação para Redator técnico.</td></tr>
+</tbody></table></section>
+</main></body></html>

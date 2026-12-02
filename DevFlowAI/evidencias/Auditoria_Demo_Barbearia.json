@@ -1,0 +1,1316 @@
+{
+  "id": "eb27266cbaa74745b377183ab65a5c06",
+  "title": "Agenda da barbearia",
+  "briefing": "Crie uma proposta para um sistema de agendamento de uma barbearia de Recife. Clientes devem consultar horários, reservar, remarcar e cancelar online. Cada barbeiro tem uma agenda e o gerente bloqueia períodos indisponíveis. Uma vaga não pode ser reservada duas vezes, mesmo se dois clientes confirmarem juntos. O sistema deve informar o resultado da reserva e oferecer horários alternativos quando a vaga for ocupada. O cliente pode cancelar até duas horas antes. O gerente pode cancelar em exceção e deve registrar o motivo. A experiência deve funcionar no celular e ser navegável por teclado. A primeira versão não inclui pagamentos nem integração com WhatsApp.",
+  "mode": "demo",
+  "status": "complete",
+  "step": 8,
+  "rev": 44,
+  "jobs": 17,
+  "reopens": 0,
+  "work": {
+    "phase": "review",
+    "candidate": {
+      "status": "proposal",
+      "title": "Síntese, decisões transversais e próximos passos",
+      "summary": "A proposta organiza reservas, remarcações, cancelamentos e bloqueios das agendas da barbearia. Um armazenamento transacional reduz a duplicidade de reservas e preserva a marcação existente quando a remarcação falha. A interface prioriza uso no celular e por teclado, com alternativas quando a vaga é disputada. A implementação começa pela exclusividade da agenda, seguida das jornadas e da homologação.",
+      "items": [
+        {
+          "id": "SINTESE-01",
+          "title": "Próximas decisões",
+          "detail": "Confirmar a política de liberação de horários e a capacidade da equipe. Validar a regra de concorrência antes de expandir o escopo.",
+          "acceptance": "Negócio revisa a política de exceções e QA valida a matriz de cenários para futura execução.",
+          "refs": [
+            "MARCO-01",
+            "RISCO-01"
+          ]
+        }
+      ],
+      "assumptions": [],
+      "risks": [],
+      "questions": []
+    },
+    "review": {
+      "verdict": "recommend_approval",
+      "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "findings": []
+    },
+    "previous": null,
+    "feedback": [],
+    "auto": 0,
+    "revisions": 0,
+    "questions_count": 0,
+    "failures": 0,
+    "error": "",
+    "failed_stage": "",
+    "patch": false
+  },
+  "inputs": [],
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "briefing",
+      "actor": "Cliente",
+      "step": "lead",
+      "detail": "Briefing registrado. O Tech Lead vai definir o plano inicial.",
+      "data": null
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "lead",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 1
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Tech Lead",
+      "step": "lead",
+      "detail": "Estratégia técnica e critérios de saída",
+      "data": {
+        "status": "proposal",
+        "title": "Estratégia técnica e critérios de saída",
+        "summary": "Planejar um MVP de agendamento com garantia de exclusividade por agenda, operação pela gerência e experiência acessível em celular.",
+        "items": [
+          {
+            "id": "PLANO-01",
+            "title": "Escopo de entrega",
+            "detail": "Especificar atendimento, agendas e bloqueios. Reservar pagamentos e mensageria para nova discussão. Usar exclusividade do horário como foco de arquitetura e testes.",
+            "acceptance": "A equipe valida jornadas, entregas e riscos antes da implementação.",
+            "refs": []
+          },
+          {
+            "id": "CRITERIO-01",
+            "title": "Condições de saída",
+            "detail": "Consolidar decisão de concorrência, acesso por papel, aceite de acessibilidade e matriz de requisitos com cenários.",
+            "acceptance": "Cada requisito tem caso de teste planejado e o cliente aprova as decisões.",
+            "refs": []
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "lead",
+      "detail": "Aceite registrado na simulação para Tech Lead.",
+      "data": {
+        "title": "Estratégia técnica e critérios de saída",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Analista de requisitos",
+      "step": "requirements",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 2
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Analista de requisitos",
+      "step": "requirements",
+      "detail": "Requisitos funcionais e não funcionais",
+      "data": {
+        "status": "proposal",
+        "title": "Requisitos funcionais e não funcionais",
+        "summary": "O cliente escolhe e mantém horários. A gerência controla indisponibilidades e exceções. A agenda mantém um resultado consistente sob disputa.",
+        "items": [
+          {
+            "id": "RF-01",
+            "title": "Consultar e reservar",
+            "detail": "Clientes consultam vagas, reservam um horário e recebem confirmação ou alternativas se a vaga mudou.",
+            "acceptance": "Dada uma vaga livre, quando reservada com sucesso, então a agenda registra uma confirmação e a tela exibe seu estado.",
+            "refs": [
+              "PLANO-01"
+            ]
+          },
+          {
+            "id": "RF-02",
+            "title": "Remarcar, cancelar e bloquear",
+            "detail": "Clientes podem remarcar ou cancelar até duas horas antes. A gerência bloqueia períodos e pode cancelar em exceções com motivo registrado.",
+            "acceptance": "Dado um cancelamento dentro da janela proibida, a ação do cliente é recusada e a exceção da gerência exige motivo.",
+            "refs": [
+              "PLANO-01"
+            ]
+          },
+          {
+            "id": "RNF-01",
+            "title": "Exclusividade da vaga",
+            "detail": "Reservas concorrentes para o mesmo barbeiro e intervalo devem produzir no máximo uma confirmação.",
+            "acceptance": "Dadas duas confirmações concorrentes para a mesma vaga, exatamente uma vence se não houver outro conflito, e a outra recebe alternativas.",
+            "refs": [
+              "CRITERIO-01"
+            ]
+          },
+          {
+            "id": "RNF-02",
+            "title": "Acesso por celular e teclado",
+            "detail": "O fluxo deve funcionar em telas estreitas e permitir selecionar horários, preencher dados e confirmar por teclado.",
+            "acceptance": "Concluir uma reserva com teclado em largura de 360 px, com foco identificável e mensagens associadas ao campo.",
+            "refs": [
+              "CRITERIO-01"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "requirements",
+      "detail": "Revisão técnica iniciada.",
+      "data": {
+        "fase": "review",
+        "execucao": 3
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "technical_review",
+      "actor": "Tech Lead",
+      "step": "requirements",
+      "detail": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "data": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "requirements",
+      "detail": "Aceite registrado na simulação para Analista de requisitos.",
+      "data": {
+        "title": "Requisitos funcionais e não funcionais",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Arquiteto de software",
+      "step": "architecture",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 4
+      }
+    },
+    {
+      "seq": 11,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Arquiteto de software",
+      "step": "architecture",
+      "detail": "Arquitetura, dados e decisões",
+      "data": {
+        "status": "proposal",
+        "title": "Arquitetura, dados e decisões",
+        "summary": "Uma aplicação modular e um banco transacional mantêm agenda, reservas e autorizações consistentes.",
+        "items": [
+          {
+            "id": "ADR-01",
+            "title": "Persistência com garantia de exclusividade",
+            "detail": "Alternativas avaliadas: checagem somente na tela e gravação serializada por agenda. Adotar garantia no armazenamento e transação para alterações. A transação aumenta a coordenação no banco e elimina confirmação duplicada.",
+            "acceptance": "Uma corrida de gravação termina com apenas uma reserva ativa para a vaga.",
+            "refs": [
+              "RF-01",
+              "RNF-01"
+            ]
+          },
+          {
+            "id": "MODULO-01",
+            "title": "Agenda, reservas e gerência",
+            "detail": "Separar catálogo de vagas, operações da reserva e administração. Persistir a trilha de mudanças com autor, horário e motivo quando obrigatório.",
+            "acceptance": "Cada fronteira tem responsabilidade e estados definidos, e a auditoria registra a exceção de gerência.",
+            "refs": [
+              "RF-02"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      }
+    },
+    {
+      "seq": 12,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "architecture",
+      "detail": "Revisão técnica iniciada.",
+      "data": {
+        "fase": "review",
+        "execucao": 5
+      }
+    },
+    {
+      "seq": 13,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "technical_review",
+      "actor": "Tech Lead",
+      "step": "architecture",
+      "detail": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "data": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      }
+    },
+    {
+      "seq": 14,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "architecture",
+      "detail": "Aceite registrado na simulação para Arquiteto de software.",
+      "data": {
+        "title": "Arquitetura, dados e decisões",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 15,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Designer de interface",
+      "step": "ux",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 6
+      }
+    },
+    {
+      "seq": 16,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Designer de interface",
+      "step": "ux",
+      "detail": "Experiência do usuário e acessibilidade",
+      "data": {
+        "status": "proposal",
+        "title": "Experiência do usuário e acessibilidade",
+        "summary": "A jornada conduz da escolha do barbeiro e horário até a confirmação. Caso haja disputa, a pessoa volta à seleção com alternativas e mantém os dados preenchidos.",
+        "items": [
+          {
+            "id": "JORNADA-01",
+            "title": "Reserva e recuperação",
+            "detail": "Selecionar barbeiro e dia, escolher horário, revisar dados e confirmar. Se a vaga for ocupada, exibir mensagem junto às alternativas e devolver o foco ao título do grupo de horários.",
+            "acceptance": "A reserva é compreensível em celular e o fluxo de recuperação funciona por teclado.",
+            "refs": [
+              "RF-01",
+              "RNF-02"
+            ]
+          },
+          {
+            "id": "TELA-01",
+            "title": "Agenda da gerência",
+            "detail": "Exibir períodos e estados por barbeiro. Pedir confirmação ao bloquear e motivo ao cancelar como exceção.",
+            "acceptance": "A gerência identifica sobreposições de períodos e confirma ações com contexto.",
+            "refs": [
+              "RF-02"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      }
+    },
+    {
+      "seq": 17,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "ux",
+      "detail": "Revisão técnica iniciada.",
+      "data": {
+        "fase": "review",
+        "execucao": 7
+      }
+    },
+    {
+      "seq": 18,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "technical_review",
+      "actor": "Tech Lead",
+      "step": "ux",
+      "detail": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "data": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      }
+    },
+    {
+      "seq": 19,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "ux",
+      "detail": "Aceite registrado na simulação para Designer de interface.",
+      "data": {
+        "title": "Experiência do usuário e acessibilidade",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 20,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Desenvolvedor de lógica de negócio",
+      "step": "business",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 8
+      }
+    },
+    {
+      "seq": 21,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Desenvolvedor de lógica de negócio",
+      "step": "business",
+      "detail": "Regras de negócio e contratos",
+      "data": {
+        "status": "proposal",
+        "title": "Regras de negócio e contratos",
+        "summary": "As regras da agenda são checadas no servidor, incluindo gravações simultâneas e autorização por operação.",
+        "items": [
+          {
+            "id": "REGRA-01",
+            "title": "Reserva e remarcação atômicas",
+            "detail": "Confirmar no servidor a disponibilidade para o barbeiro. Remarcar preserva o horário anterior se a nova vaga falhar. Repetir a mesma solicitação não deve criar outra reserva.",
+            "acceptance": "A agenda guarda apenas a reserva vencedora, e a remarcação recusada preserva a reserva anterior.",
+            "refs": [
+              "RF-01",
+              "RNF-01",
+              "ADR-01"
+            ]
+          },
+          {
+            "id": "REGRA-02",
+            "title": "Cancelamento com auditoria",
+            "detail": "Calcular o limite pelo horário da reserva no fuso da operação. Aceitar ao menos duas horas de antecedência na regra proposta. Gerente exige justificativa. Bloqueio conflitante vai para confirmação operacional sem cancelamento implícito.",
+            "acceptance": "Testar exatamente duas horas de antecedência, um segundo antes do limite e a exceção com e sem motivo.",
+            "refs": [
+              "RF-02"
+            ]
+          },
+          {
+            "id": "CONTRATO-01",
+            "title": "Contrato de disponibilidade e reserva",
+            "detail": "A consulta recebe barbeiro e dia. A reserva recebe vaga, cliente e identificador da solicitação. Retornar confirmação, recusa de autorização, dado inválido ou conflito com alternativas.",
+            "acceptance": "O consumidor consegue reagir ao erro sem perder dados; conflito se distingue de falha de conexão.",
+            "refs": [
+              "RF-01",
+              "RNF-01"
+            ]
+          }
+        ],
+        "assumptions": [
+          "Operação no fuso de Recife."
+        ],
+        "risks": [],
+        "questions": []
+      }
+    },
+    {
+      "seq": 22,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "business",
+      "detail": "Revisão técnica iniciada.",
+      "data": {
+        "fase": "review",
+        "execucao": 9
+      }
+    },
+    {
+      "seq": 23,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "technical_review",
+      "actor": "Tech Lead",
+      "step": "business",
+      "detail": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "data": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      }
+    },
+    {
+      "seq": 24,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "business",
+      "detail": "Aceite registrado na simulação para Desenvolvedor de lógica de negócio.",
+      "data": {
+        "title": "Regras de negócio e contratos",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 25,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Desenvolvedor de interface",
+      "step": "frontend",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 10
+      }
+    },
+    {
+      "seq": 26,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Desenvolvedor de interface",
+      "step": "frontend",
+      "detail": "Interfaces, componentes e estados",
+      "data": {
+        "status": "proposal",
+        "title": "Interfaces, componentes e estados",
+        "summary": "Interfaces reutilizáveis apresentam a agenda e preservam o estado do usuário quando a disponibilidade muda.",
+        "items": [
+          {
+            "id": "COMP-01",
+            "title": "Seletor de agenda acessível",
+            "detail": "Usar controles nativos de data e grupo de horários navegável por teclado. Tratar vazio, carregamento, erro de consulta, seleção e atualização de vagas.",
+            "acceptance": "Foco visível, mensagens anunciadas e fluxo legível na largura mínima definida.",
+            "refs": [
+              "RF-01",
+              "RNF-02",
+              "JORNADA-01"
+            ]
+          },
+          {
+            "id": "INTEG-01",
+            "title": "Formulários e resultado",
+            "detail": "Enviar a confirmação com identificador estável. Desativar confirmação enquanto em andamento, preservar dados no erro e atualizar opções em caso de conflito. Exibir justificativa de gerência quando exigida.",
+            "acceptance": "Verificar confirmação, colisão, erro recuperável e cancelamento excepcional no navegador.",
+            "refs": [
+              "RF-02",
+              "RNF-01",
+              "CONTRATO-01"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      }
+    },
+    {
+      "seq": 27,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "frontend",
+      "detail": "Revisão técnica iniciada.",
+      "data": {
+        "fase": "review",
+        "execucao": 11
+      }
+    },
+    {
+      "seq": 28,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "technical_review",
+      "actor": "Tech Lead",
+      "step": "frontend",
+      "detail": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "data": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      }
+    },
+    {
+      "seq": 29,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "frontend",
+      "detail": "Aceite registrado na simulação para Desenvolvedor de interface.",
+      "data": {
+        "title": "Interfaces, componentes e estados",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 30,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Engenheiro de testes",
+      "step": "qa",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 12
+      }
+    },
+    {
+      "seq": 31,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Engenheiro de testes",
+      "step": "qa",
+      "detail": "Estratégia de testes e cenários de aceite",
+      "data": {
+        "status": "proposal",
+        "title": "Estratégia de testes e cenários de aceite",
+        "summary": "A estratégia combina testes de regra, integração transacional e jornadas no navegador, com massa de dados isolada.",
+        "items": [
+          {
+            "id": "TESTE-01",
+            "title": "Reserva concorrente e recuperação",
+            "detail": "Dado dois clientes e uma vaga livre\nQuando ambos confirmarem a mesma vaga simultaneamente",
+            "acceptance": "Então uma resposta confirma a reserva, a outra oferece horários alternativos e a agenda tem um só registro ativo para a vaga.",
+            "refs": [
+              "RF-01",
+              "RNF-01",
+              "REGRA-01"
+            ]
+          },
+          {
+            "id": "TESTE-02",
+            "title": "Cancelamento no limite de antecedência",
+            "detail": "Dado duas reservas distintas, a duas horas e a uma hora da sessão\nQuando o cliente tentar cancelar cada reserva",
+            "acceptance": "Então a agenda registra o cancelamento da primeira e a segunda continua ativa com recusa visível ao cliente.",
+            "refs": [
+              "RF-02",
+              "REGRA-02"
+            ]
+          },
+          {
+            "id": "TESTE-03",
+            "title": "Reserva móvel com teclado e erro de rede",
+            "detail": "Dado um navegador com 360 px de largura e uma vaga livre\nQuando o cliente preencher e confirmar por teclado, receber um erro de conexão e tentar de novo",
+            "acceptance": "Então o foco permanece visível, a mensagem está associada ao campo quando aplicável, os dados são preservados e só uma confirmação fica registrada.",
+            "refs": [
+              "RF-01",
+              "RNF-02",
+              "COMP-01"
+            ]
+          },
+          {
+            "id": "TESTE-04",
+            "title": "Exceção de cancelamento pela gerência",
+            "detail": "Dado uma gerente autenticada e uma reserva a uma hora da sessão\nQuando ela tentar cancelar sem motivo e repetir indicando o motivo",
+            "acceptance": "Então a primeira tentativa é recusada e a segunda cancela a reserva, com autoria e motivo no registro de auditoria.",
+            "refs": [
+              "RF-02",
+              "REGRA-02",
+              "MODULO-01"
+            ]
+          },
+          {
+            "id": "TESTE-05",
+            "title": "Remarcação para uma vaga ocupada",
+            "detail": "Dado um cliente com reserva remarcável e um horário que acaba de ser ocupado\nQuando o cliente tentar remarcar para esse horário",
+            "acceptance": "Então o sistema recusa a remarcação e a agenda mantém o horário original do cliente.",
+            "refs": [
+              "RF-02",
+              "REGRA-01"
+            ]
+          },
+          {
+            "id": "TESTE-06",
+            "title": "Bloqueio de períodos por papel",
+            "detail": "Dado um período livre e duas contas de teste, cliente e gerência\nQuando ambas tentarem bloquear o período, primeiro como cliente e depois como gerência",
+            "acceptance": "Então a tentativa do cliente é recusada e o período bloqueado pela gerência sai da lista de vagas.",
+            "refs": [
+              "RF-02",
+              "JORNADA-01"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      }
+    },
+    {
+      "seq": 32,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "qa",
+      "detail": "Revisão técnica iniciada.",
+      "data": {
+        "fase": "review",
+        "execucao": 13
+      }
+    },
+    {
+      "seq": 33,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "technical_review",
+      "actor": "Tech Lead",
+      "step": "qa",
+      "detail": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "data": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      }
+    },
+    {
+      "seq": 34,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "qa",
+      "detail": "Aceite registrado na simulação para Engenheiro de testes.",
+      "data": {
+        "title": "Estratégia de testes e cenários de aceite",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 35,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Gerente de projeto",
+      "step": "pm",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 14
+      }
+    },
+    {
+      "seq": 36,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Gerente de projeto",
+      "step": "pm",
+      "detail": "Plano de entrega, dependências e riscos",
+      "data": {
+        "status": "proposal",
+        "title": "Plano de entrega, dependências e riscos",
+        "summary": "Dividir a entrega em base da agenda, jornada de reserva, gerência e homologação. Nomear aprovadores por papel e reavaliar estimativas após validar capacidade.",
+        "items": [
+          {
+            "id": "MARCO-01",
+            "title": "Prova de funcionamento da agenda",
+            "detail": "Arquitetura e lógica entregam a regra de concorrência antes da integração da confirmação. QA prepara testes determinísticos simultaneamente.",
+            "acceptance": "Encerrar após validar disputa de vaga, remarcação e acesso por papel.",
+            "refs": [
+              "RNF-01",
+              "TESTE-01"
+            ]
+          },
+          {
+            "id": "MARCO-02",
+            "title": "Homologação com usuários",
+            "detail": "UX e interface integram recuperação de conflito e operação da gerência. QA valida cenários e a gerência homologa o fluxo em celular.",
+            "acceptance": "Demonstração de reserva por teclado e registro de exceção com motivo.",
+            "refs": [
+              "RF-02",
+              "RNF-02",
+              "TESTE-03"
+            ]
+          },
+          {
+            "id": "RISCO-01",
+            "title": "Política de exceções indefinida",
+            "detail": "Definir quem pode liberar períodos bloqueados e acompanhar cancelamentos de exceção. Levantar capacidade e disponibilidade antes de prometer data.",
+            "acceptance": "Responsável de negócio confirma política e registra decisões no início do trabalho.",
+            "refs": [
+              "RF-02"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [
+          "Validar equipe disponível antes de estimar datas."
+        ],
+        "questions": []
+      }
+    },
+    {
+      "seq": 37,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "pm",
+      "detail": "Revisão técnica iniciada.",
+      "data": {
+        "fase": "review",
+        "execucao": 15
+      }
+    },
+    {
+      "seq": 38,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "technical_review",
+      "actor": "Tech Lead",
+      "step": "pm",
+      "detail": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "data": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      }
+    },
+    {
+      "seq": 39,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "pm",
+      "detail": "Aceite registrado na simulação para Gerente de projeto.",
+      "data": {
+        "title": "Plano de entrega, dependências e riscos",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 40,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Redator técnico",
+      "step": "writer",
+      "detail": "Elaboração iniciada.",
+      "data": {
+        "fase": "draft",
+        "execucao": 16
+      }
+    },
+    {
+      "seq": 41,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "proposal",
+      "actor": "Redator técnico",
+      "step": "writer",
+      "detail": "Síntese, decisões transversais e próximos passos",
+      "data": {
+        "status": "proposal",
+        "title": "Síntese, decisões transversais e próximos passos",
+        "summary": "A proposta organiza reservas, remarcações, cancelamentos e bloqueios das agendas da barbearia. Um armazenamento transacional reduz a duplicidade de reservas e preserva a marcação existente quando a remarcação falha. A interface prioriza uso no celular e por teclado, com alternativas quando a vaga é disputada. A implementação começa pela exclusividade da agenda, seguida das jornadas e da homologação.",
+        "items": [
+          {
+            "id": "SINTESE-01",
+            "title": "Próximas decisões",
+            "detail": "Confirmar a política de liberação de horários e a capacidade da equipe. Validar a regra de concorrência antes de expandir o escopo.",
+            "acceptance": "Negócio revisa a política de exceções e QA valida a matriz de cenários para futura execução.",
+            "refs": [
+              "MARCO-01",
+              "RISCO-01"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      }
+    },
+    {
+      "seq": 42,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "running",
+      "actor": "Tech Lead",
+      "step": "writer",
+      "detail": "Revisão técnica iniciada.",
+      "data": {
+        "fase": "review",
+        "execucao": 17
+      }
+    },
+    {
+      "seq": 43,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "technical_review",
+      "actor": "Tech Lead",
+      "step": "writer",
+      "detail": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+      "data": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      }
+    },
+    {
+      "seq": 44,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "approved",
+      "actor": "Cliente",
+      "step": "writer",
+      "detail": "Aceite registrado na simulação para Redator técnico.",
+      "data": {
+        "title": "Síntese, decisões transversais e próximos passos",
+        "with_notes": false
+      }
+    },
+    {
+      "seq": 45,
+      "at": "2026-11-30T13:05:39+00:00",
+      "kind": "complete",
+      "actor": "DevFlow",
+      "step": "writer",
+      "detail": "Relatório consolidado e liberado.",
+      "data": null
+    }
+  ],
+  "approved": {
+    "lead": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Estratégia técnica e critérios de saída",
+        "summary": "Planejar um MVP de agendamento com garantia de exclusividade por agenda, operação pela gerência e experiência acessível em celular.",
+        "items": [
+          {
+            "id": "PLANO-01",
+            "title": "Escopo de entrega",
+            "detail": "Especificar atendimento, agendas e bloqueios. Reservar pagamentos e mensageria para nova discussão. Usar exclusividade do horário como foco de arquitetura e testes.",
+            "acceptance": "A equipe valida jornadas, entregas e riscos antes da implementação.",
+            "refs": []
+          },
+          {
+            "id": "CRITERIO-01",
+            "title": "Condições de saída",
+            "detail": "Consolidar decisão de concorrência, acesso por papel, aceite de acessibilidade e matriz de requisitos com cenários.",
+            "acceptance": "Cada requisito tem caso de teste planejado e o cliente aprova as decisões.",
+            "refs": []
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "Plano inicial do Tech Lead, sujeito à aprovação do cliente.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Tech Lead."
+    },
+    "requirements": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Requisitos funcionais e não funcionais",
+        "summary": "O cliente escolhe e mantém horários. A gerência controla indisponibilidades e exceções. A agenda mantém um resultado consistente sob disputa.",
+        "items": [
+          {
+            "id": "RF-01",
+            "title": "Consultar e reservar",
+            "detail": "Clientes consultam vagas, reservam um horário e recebem confirmação ou alternativas se a vaga mudou.",
+            "acceptance": "Dada uma vaga livre, quando reservada com sucesso, então a agenda registra uma confirmação e a tela exibe seu estado.",
+            "refs": [
+              "PLANO-01"
+            ]
+          },
+          {
+            "id": "RF-02",
+            "title": "Remarcar, cancelar e bloquear",
+            "detail": "Clientes podem remarcar ou cancelar até duas horas antes. A gerência bloqueia períodos e pode cancelar em exceções com motivo registrado.",
+            "acceptance": "Dado um cancelamento dentro da janela proibida, a ação do cliente é recusada e a exceção da gerência exige motivo.",
+            "refs": [
+              "PLANO-01"
+            ]
+          },
+          {
+            "id": "RNF-01",
+            "title": "Exclusividade da vaga",
+            "detail": "Reservas concorrentes para o mesmo barbeiro e intervalo devem produzir no máximo uma confirmação.",
+            "acceptance": "Dadas duas confirmações concorrentes para a mesma vaga, exatamente uma vence se não houver outro conflito, e a outra recebe alternativas.",
+            "refs": [
+              "CRITERIO-01"
+            ]
+          },
+          {
+            "id": "RNF-02",
+            "title": "Acesso por celular e teclado",
+            "detail": "O fluxo deve funcionar em telas estreitas e permitir selecionar horários, preencher dados e confirmar por teclado.",
+            "acceptance": "Concluir uma reserva com teclado em largura de 360 px, com foco identificável e mensagens associadas ao campo.",
+            "refs": [
+              "CRITERIO-01"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Analista de requisitos."
+    },
+    "architecture": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Arquitetura, dados e decisões",
+        "summary": "Uma aplicação modular e um banco transacional mantêm agenda, reservas e autorizações consistentes.",
+        "items": [
+          {
+            "id": "ADR-01",
+            "title": "Persistência com garantia de exclusividade",
+            "detail": "Alternativas avaliadas: checagem somente na tela e gravação serializada por agenda. Adotar garantia no armazenamento e transação para alterações. A transação aumenta a coordenação no banco e elimina confirmação duplicada.",
+            "acceptance": "Uma corrida de gravação termina com apenas uma reserva ativa para a vaga.",
+            "refs": [
+              "RF-01",
+              "RNF-01"
+            ]
+          },
+          {
+            "id": "MODULO-01",
+            "title": "Agenda, reservas e gerência",
+            "detail": "Separar catálogo de vagas, operações da reserva e administração. Persistir a trilha de mudanças com autor, horário e motivo quando obrigatório.",
+            "acceptance": "Cada fronteira tem responsabilidade e estados definidos, e a auditoria registra a exceção de gerência.",
+            "refs": [
+              "RF-02"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Arquiteto de software."
+    },
+    "ux": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Experiência do usuário e acessibilidade",
+        "summary": "A jornada conduz da escolha do barbeiro e horário até a confirmação. Caso haja disputa, a pessoa volta à seleção com alternativas e mantém os dados preenchidos.",
+        "items": [
+          {
+            "id": "JORNADA-01",
+            "title": "Reserva e recuperação",
+            "detail": "Selecionar barbeiro e dia, escolher horário, revisar dados e confirmar. Se a vaga for ocupada, exibir mensagem junto às alternativas e devolver o foco ao título do grupo de horários.",
+            "acceptance": "A reserva é compreensível em celular e o fluxo de recuperação funciona por teclado.",
+            "refs": [
+              "RF-01",
+              "RNF-02"
+            ]
+          },
+          {
+            "id": "TELA-01",
+            "title": "Agenda da gerência",
+            "detail": "Exibir períodos e estados por barbeiro. Pedir confirmação ao bloquear e motivo ao cancelar como exceção.",
+            "acceptance": "A gerência identifica sobreposições de períodos e confirma ações com contexto.",
+            "refs": [
+              "RF-02"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Designer de interface."
+    },
+    "business": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Regras de negócio e contratos",
+        "summary": "As regras da agenda são checadas no servidor, incluindo gravações simultâneas e autorização por operação.",
+        "items": [
+          {
+            "id": "REGRA-01",
+            "title": "Reserva e remarcação atômicas",
+            "detail": "Confirmar no servidor a disponibilidade para o barbeiro. Remarcar preserva o horário anterior se a nova vaga falhar. Repetir a mesma solicitação não deve criar outra reserva.",
+            "acceptance": "A agenda guarda apenas a reserva vencedora, e a remarcação recusada preserva a reserva anterior.",
+            "refs": [
+              "RF-01",
+              "RNF-01",
+              "ADR-01"
+            ]
+          },
+          {
+            "id": "REGRA-02",
+            "title": "Cancelamento com auditoria",
+            "detail": "Calcular o limite pelo horário da reserva no fuso da operação. Aceitar ao menos duas horas de antecedência na regra proposta. Gerente exige justificativa. Bloqueio conflitante vai para confirmação operacional sem cancelamento implícito.",
+            "acceptance": "Testar exatamente duas horas de antecedência, um segundo antes do limite e a exceção com e sem motivo.",
+            "refs": [
+              "RF-02"
+            ]
+          },
+          {
+            "id": "CONTRATO-01",
+            "title": "Contrato de disponibilidade e reserva",
+            "detail": "A consulta recebe barbeiro e dia. A reserva recebe vaga, cliente e identificador da solicitação. Retornar confirmação, recusa de autorização, dado inválido ou conflito com alternativas.",
+            "acceptance": "O consumidor consegue reagir ao erro sem perder dados; conflito se distingue de falha de conexão.",
+            "refs": [
+              "RF-01",
+              "RNF-01"
+            ]
+          }
+        ],
+        "assumptions": [
+          "Operação no fuso de Recife."
+        ],
+        "risks": [],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Desenvolvedor de lógica de negócio."
+    },
+    "frontend": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Interfaces, componentes e estados",
+        "summary": "Interfaces reutilizáveis apresentam a agenda e preservam o estado do usuário quando a disponibilidade muda.",
+        "items": [
+          {
+            "id": "COMP-01",
+            "title": "Seletor de agenda acessível",
+            "detail": "Usar controles nativos de data e grupo de horários navegável por teclado. Tratar vazio, carregamento, erro de consulta, seleção e atualização de vagas.",
+            "acceptance": "Foco visível, mensagens anunciadas e fluxo legível na largura mínima definida.",
+            "refs": [
+              "RF-01",
+              "RNF-02",
+              "JORNADA-01"
+            ]
+          },
+          {
+            "id": "INTEG-01",
+            "title": "Formulários e resultado",
+            "detail": "Enviar a confirmação com identificador estável. Desativar confirmação enquanto em andamento, preservar dados no erro e atualizar opções em caso de conflito. Exibir justificativa de gerência quando exigida.",
+            "acceptance": "Verificar confirmação, colisão, erro recuperável e cancelamento excepcional no navegador.",
+            "refs": [
+              "RF-02",
+              "RNF-01",
+              "CONTRATO-01"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Desenvolvedor de interface."
+    },
+    "qa": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Estratégia de testes e cenários de aceite",
+        "summary": "A estratégia combina testes de regra, integração transacional e jornadas no navegador, com massa de dados isolada.",
+        "items": [
+          {
+            "id": "TESTE-01",
+            "title": "Reserva concorrente e recuperação",
+            "detail": "Dado dois clientes e uma vaga livre\nQuando ambos confirmarem a mesma vaga simultaneamente",
+            "acceptance": "Então uma resposta confirma a reserva, a outra oferece horários alternativos e a agenda tem um só registro ativo para a vaga.",
+            "refs": [
+              "RF-01",
+              "RNF-01",
+              "REGRA-01"
+            ]
+          },
+          {
+            "id": "TESTE-02",
+            "title": "Cancelamento no limite de antecedência",
+            "detail": "Dado duas reservas distintas, a duas horas e a uma hora da sessão\nQuando o cliente tentar cancelar cada reserva",
+            "acceptance": "Então a agenda registra o cancelamento da primeira e a segunda continua ativa com recusa visível ao cliente.",
+            "refs": [
+              "RF-02",
+              "REGRA-02"
+            ]
+          },
+          {
+            "id": "TESTE-03",
+            "title": "Reserva móvel com teclado e erro de rede",
+            "detail": "Dado um navegador com 360 px de largura e uma vaga livre\nQuando o cliente preencher e confirmar por teclado, receber um erro de conexão e tentar de novo",
+            "acceptance": "Então o foco permanece visível, a mensagem está associada ao campo quando aplicável, os dados são preservados e só uma confirmação fica registrada.",
+            "refs": [
+              "RF-01",
+              "RNF-02",
+              "COMP-01"
+            ]
+          },
+          {
+            "id": "TESTE-04",
+            "title": "Exceção de cancelamento pela gerência",
+            "detail": "Dado uma gerente autenticada e uma reserva a uma hora da sessão\nQuando ela tentar cancelar sem motivo e repetir indicando o motivo",
+            "acceptance": "Então a primeira tentativa é recusada e a segunda cancela a reserva, com autoria e motivo no registro de auditoria.",
+            "refs": [
+              "RF-02",
+              "REGRA-02",
+              "MODULO-01"
+            ]
+          },
+          {
+            "id": "TESTE-05",
+            "title": "Remarcação para uma vaga ocupada",
+            "detail": "Dado um cliente com reserva remarcável e um horário que acaba de ser ocupado\nQuando o cliente tentar remarcar para esse horário",
+            "acceptance": "Então o sistema recusa a remarcação e a agenda mantém o horário original do cliente.",
+            "refs": [
+              "RF-02",
+              "REGRA-01"
+            ]
+          },
+          {
+            "id": "TESTE-06",
+            "title": "Bloqueio de períodos por papel",
+            "detail": "Dado um período livre e duas contas de teste, cliente e gerência\nQuando ambas tentarem bloquear o período, primeiro como cliente e depois como gerência",
+            "acceptance": "Então a tentativa do cliente é recusada e o período bloqueado pela gerência sai da lista de vagas.",
+            "refs": [
+              "RF-02",
+              "JORNADA-01"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Engenheiro de testes."
+    },
+    "pm": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Plano de entrega, dependências e riscos",
+        "summary": "Dividir a entrega em base da agenda, jornada de reserva, gerência e homologação. Nomear aprovadores por papel e reavaliar estimativas após validar capacidade.",
+        "items": [
+          {
+            "id": "MARCO-01",
+            "title": "Prova de funcionamento da agenda",
+            "detail": "Arquitetura e lógica entregam a regra de concorrência antes da integração da confirmação. QA prepara testes determinísticos simultaneamente.",
+            "acceptance": "Encerrar após validar disputa de vaga, remarcação e acesso por papel.",
+            "refs": [
+              "RNF-01",
+              "TESTE-01"
+            ]
+          },
+          {
+            "id": "MARCO-02",
+            "title": "Homologação com usuários",
+            "detail": "UX e interface integram recuperação de conflito e operação da gerência. QA valida cenários e a gerência homologa o fluxo em celular.",
+            "acceptance": "Demonstração de reserva por teclado e registro de exceção com motivo.",
+            "refs": [
+              "RF-02",
+              "RNF-02",
+              "TESTE-03"
+            ]
+          },
+          {
+            "id": "RISCO-01",
+            "title": "Política de exceções indefinida",
+            "detail": "Definir quem pode liberar períodos bloqueados e acompanhar cancelamentos de exceção. Levantar capacidade e disponibilidade antes de prometer data.",
+            "acceptance": "Responsável de negócio confirma política e registra decisões no início do trabalho.",
+            "refs": [
+              "RF-02"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [
+          "Validar equipe disponível antes de estimar datas."
+        ],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Gerente de projeto."
+    },
+    "writer": {
+      "proposal": {
+        "status": "proposal",
+        "title": "Síntese, decisões transversais e próximos passos",
+        "summary": "A proposta organiza reservas, remarcações, cancelamentos e bloqueios das agendas da barbearia. Um armazenamento transacional reduz a duplicidade de reservas e preserva a marcação existente quando a remarcação falha. A interface prioriza uso no celular e por teclado, com alternativas quando a vaga é disputada. A implementação começa pela exclusividade da agenda, seguida das jornadas e da homologação.",
+        "items": [
+          {
+            "id": "SINTESE-01",
+            "title": "Próximas decisões",
+            "detail": "Confirmar a política de liberação de horários e a capacidade da equipe. Validar a regra de concorrência antes de expandir o escopo.",
+            "acceptance": "Negócio revisa a política de exceções e QA valida a matriz de cenários para futura execução.",
+            "refs": [
+              "MARCO-01",
+              "RISCO-01"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "risks": [],
+        "questions": []
+      },
+      "review": {
+        "verdict": "recommend_approval",
+        "summary": "A proposta respeita o escopo do exemplo e os vínculos aprovados.",
+        "findings": []
+      },
+      "accepted_at": "2026-11-30T13:05:39+00:00",
+      "note": "Aceite registrado na simulação para Redator técnico."
+    }
+  },
+  "created_at": "2026-11-30T13:05:39+00:00",
+  "updated_at": "2026-11-30T13:05:39+00:00"
+}
