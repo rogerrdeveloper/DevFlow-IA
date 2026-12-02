@@ -1,0 +1,1 @@
+Precisamos de um portal para uma associação receber solicitações de seus associados e acompanhar o andamento. Ainda precisamos definir quais perfis podem aprovar ou devolver uma solicitação, se anexos são necessários e o que deve acontecer quando ninguém assume uma solicitação no prazo. Prepare uma proposta para uma primeira versão com essas decisões em aberto.
